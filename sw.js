@@ -1,4 +1,5 @@
-const CACHE = "reidimail-1.4";
+
+const CACHE = "reidimail-1.5";
 
 const APP_SHELL = [
   "./",
@@ -13,8 +14,6 @@ const APP_SHELL = [
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE).then(async cache => {
-      // Cache the complete app shell. If one asset fails, installation must
-      // not leave a partially populated cache behind.
       await cache.addAll(APP_SHELL);
     })
   );
@@ -43,17 +42,16 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(request.url);
 
-  // Never cache API responses, authentication, or requests to other origins.
+  // No almacenar respuestas de API ni peticiones externas.
   if (url.origin !== self.location.origin) return;
   if (url.pathname.includes("/api/")) return;
 
-  // Network-first keeps published app updates visible while preserving an
-  // offline fallback for previously cached files.
   event.respondWith(
     fetch(request)
       .then(response => {
         if (response && response.ok && response.type === "basic") {
           const copy = response.clone();
+
           event.waitUntil(
             caches.open(CACHE).then(cache => cache.put(request, copy))
           );
@@ -63,19 +61,24 @@ self.addEventListener("fetch", event => {
       })
       .catch(async () => {
         const cached = await caches.match(request);
+
         if (cached) return cached;
 
-        // For offline page navigation, show the cached app entry point.
         if (request.mode === "navigate") {
           const index = await caches.match("./index.html");
           if (index) return index;
         }
 
-        return new Response("No hay conexión y este recurso no está guardado.", {
-          status: 503,
-          statusText: "Offline",
-          headers: { "Content-Type": "text/plain; charset=utf-8" }
-        });
+        return new Response(
+          "No hay conexión y este recurso no está guardado.",
+          {
+            status: 503,
+            statusText: "Offline",
+            headers: {
+              "Content-Type": "text/plain; charset=utf-8"
+            }
+          }
+        );
       })
   );
 });
