@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f6f8fc">
+  <meta name="description" content="ReidiMail, mensajería de Reidi Studios">
+  <title>ReidiMail</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <section id="auth" class="auth-wrap">
+    <div class="auth-brand">
+      <div class="logo">R</div>
+      <div>
+        <b>ReidiMail</b>
+        <small>Tu correo. Tu mundo.</small>
+      </div>
+    </div>
+
+    <div class="auth-card">
+      <div class="tabs">
+        <button class="tab active" data-tab="login" data-i18n="Iniciar sesión">Iniciar sesión</button>
+        <button class="tab" data-tab="register" data-i18n="Crear cuenta">Crear cuenta</button>
+      </div>
+
+      <form id="loginForm">
+        <h1 data-i18n="Bienvenido de nuevo">Bienvenido de nuevo</h1>
+
+        <label>
+          <span data-i18n="Correo ReidiMail">Correo ReidiMail</span>
+          <input name="email" type="email" placeholder="usuario@rsmail.com" autocomplete="username" required>
+        </label>
+
+        <label>
+          <span data-i18n="Contraseña">Contraseña</span>
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+
+        <button class="primary wide" data-i18n="Entrar">Entrar</button>
+      </form>
+
+      <form id="registerForm" hidden>
+        <h1 data-i18n="Crea tu cuenta">Crea tu cuenta</h1>
+
+        <label>
+          <span data-i18n="Nombre de usuario">Nombre de usuario</span>
+          <input name="name" maxlength="60" autocomplete="name" required>
+        </label>
+
+        <label>
+          Nombre de usuario para tu correo
+          <div class="email-input">
+            <input name="username" placeholder="usuario" minlength="3" maxlength="32" pattern="[a-zA-Z0-9._-]{3,32}" required>
+            <span>@rsmail.com</span>
+          </div>
+        </label>
+
+        <label>
+          <span data-i18n="Fecha de nacimiento">Fecha de nacimiento</span>
+          <div class="birth-fields">
+            <select name="birth_year" id="birthYear" required></select>
+            <select name="birth_month" id="birthMonth" required></select>
+            <select name="birth_day" id="birthDay" required></select>
+          </div>
+        </label>
+
+        <label>
+          <span data-i18n="Teléfono">Teléfono</span>
+          <span class="optional">(opcional)</span>
+
+          <div class="phone-fields">
+            <select name="phone_code" id="phoneCode">
+              <option value="+53">🇨🇺 +53</option>
+              <option value="+1">🇺🇸 +1</option>
+              <option value="+503">🇸🇻 +503</option>
+              <option value="+52">🇲🇽 +52</option>
+              <option value="+34">🇪🇸 +34</option>
+              <option value="+54">🇦🇷 +54</option>
+              <option value="+57">🇨🇴 +57</option>
+              <option value="+56">🇨🇱 +56</option>
+              <option value="+51">🇵🇪 +51</option>
+              <option value="+58">🇻🇪 +58</option>
+              <option value="+55">🇧🇷 +55</option>
+              <option value="+44">🇬🇧 +44</option>
+              <option value="+39">🇮🇹 +39</option>
+              <option value="+33">🇫🇷 +33</option>
+              <option value="+49">🇩🇪 +49</option>
+              <option value="+81">🇯🇵 +81</option>
+              <option value="+86">🇨🇳 +86</option>
+            </select>
+
+            <input name="phone" type="tel" inputmode="numeric" pattern="[0-9 ]*" placeholder="Número sin código">
+          </div>
+        </label>
+
+        <label>
+          <span data-i18n="Contraseña">Contraseña</span>
+          (mínimo 10 caracteres)
+          <input name="password" type="password" minlength="10" autocomplete="new-password" required>
+        </label>
+
+        <p class="hint">
+          Tu dirección será interna de ReidiMail. Todavía no es una dirección pública compatible con Gmail.
+        </p>
+
+        <button class="primary wide" data-i18n="Crear cuenta">Crear cuenta</button>
+      </form>
+
+      <p class="fine">ReidiMail 1.2 · Mensajería interna</p>
+    </div>
+  </section>
+
+  <section id="app" hidden>
+    <header class="topbar">
+      <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Menú">☰</button>
+
+      <div class="brand-mini">
+        <div class="logo">R</div>
+        <b>ReidiMail</b>
+      </div>
+
+      <div class="search-wrap">
+        <span>⌕</span>
+        <input id="searchInput" placeholder="Buscar en el correo electrónico…" aria-label="Buscar mensajes">
+        <button id="clearSearch" class="clear-search" hidden>×</button>
+      </div>
+
+      <button id="accountAvatar" class="avatar" aria-label="Cuenta">R</button>
+      <button id="mobileSelectionMenu" class="icon-btn selection-menu-button" aria-label="Acciones del mensaje" hidden>⋮</button>
+    </header>
+
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <button class="compose primary" id="compose">
+          <span>✎</span>
+          <span data-i18n="Redactar">Redactar</span>
+        </button>
+
+        <button class="nav active" data-view="inbox">
+          <span>▣</span>
+          <span data-i18n="Bandeja de entrada">Bandeja de entrada</span>
+          <b id="unread"></b>
+        </button>
+
+        <button class="nav" data-view="sent">
+          <span>➤</span>
+          <span data-i18n="Enviados">Enviados</span>
+        </button>
+
+        <button class="nav" data-view="settings">
+          <span>⚙</span>
+          <span data-i18n="Ajustes">Ajustes</span>
+        </button>
+
+        <div class="sidebar-bottom" id="adminNav" hidden>
+          <button class="nav admin" data-view="broadcast">
+            <span>✦</span>
+            <span data-i18n="Enviar a todos">Enviar a todos</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section id="inboxView" class="view">
+          <div class="heading">
+            <div>
+              <p class="eyebrow">TU CORREO</p>
+              <h1 data-i18n="Bandeja de entrada">Bandeja de entrada</h1>
+            </div>
+
+            <button class="refresh-btn" id="refresh">
+              ↻ <span data-i18n="Actualizar">Actualizar</span>
+            </button>
+          </div>
+
+          <div id="messages" class="message-list"></div>
+        </section>
+
+        <section id="sentView" class="view" hidden>
+          <div class="heading">
+            <div>
+              <p class="eyebrow">TU ACTIVIDAD</p>
+              <h1 data-i18n="Enviados">Enviados</h1>
+            </div>
+
+            <button class="refresh-btn" id="refreshSent">
+              ↻ <span data-i18n="Actualizar">Actualizar</span>
+            </button>
+          </div>
+
+          <div id="sentMessages" class="message-list"></div>
+        </section>
+
+        <section id="settingsView" class="view" hidden>
+          <p class="eyebrow">PREFERENCIAS</p>
+          <h1 data-i18n="Ajustes">Ajustes</h1>
+
+          <div class="settings-tabs">
+            <button class="setting-tab active" data-settings="general" data-i18n="General">General</button>
+            <button class="setting-tab" data-settings="personalization" data-i18n="Personalización">Personalización</button>
+          </div>
+
+          <div id="generalSettings" class="settings-panel">
+            <article class="panel">
+              <h2 data-i18n="Idioma">Idioma</h2>
+              <p>Elige el idioma de ReidiMail.</p>
+
+              <label class="setting-label">
+                Idioma de la aplicación
+
+                <select id="languageSelect">
+                  <option value="system">Predeterminado por el Sistema</option>
+                  <option value="es">Español</option>
+                  <option value="en">English</option>
+                  <option value="fr">Français</option>
+                  <option value="it">Italiano</option>
+                  <option value="pt">Português</option>
+                  <option value="de">Deutsch</option>
+                  <option value="ja">日本語</option>
+                  <option value="zh">中文</option>
+                  <option value="ru">Русский</option>
+                  <option value="ar">العربية</option>
+                  <option value="hi">हिन्दी</option>
+                  <option value="ko">한국어</option>
+                  <option value="nl">Nederlands</option>
+                  <option value="pl">Polski</option>
+                  <option value="tr">Türkçe</option>
+                  <option value="sv">Svenska</option>
+                  <option value="uk">Українська</option>
+                </select>
+              </label>
+
+              <p class="hint">
+                En modo automático se utiliza el idioma preferido del dispositivo o navegador.
+              </p>
+            </article>
+
+            <article class="panel">
+              <h2>Cuentas del dispositivo</h2>
+              <p>Administra las cuentas que has añadido a este navegador.</p>
+              <div id="settingsAccounts" class="account-list"></div>
+              <button id="addAccountSettings" class="secondary">＋ Añadir cuenta</button>
+            </article>
+
+            <article class="panel">
+              <h2>Tu cuenta</h2>
+              <p id="accountInfo"></p>
+              <button id="openProfileSettings" class="secondary">Administrar perfil</button>
+            </article>
+
+            <article class="panel security-panel">
+              <h2>Seguridad y privacidad</h2>
+              <p>Las contraseñas se almacenan mediante PBKDF2. Las sesiones se gestionan en el servidor.</p>
+              <p class="hint">
+                Esta versión es un prototipo de mensajería interna. No ofrece todavía correo externo SMTP/IMAP ni recuperación de contraseña.
+              </p>
+            </article>
+
+            <article class="panel" id="adminSettingsAction" hidden>
+              <h2>Herramientas de administración</h2>
+              <p>Administra las cuentas y los anuncios de ReidiMail.</p>
+
+              <button class="secondary" id="openBroadcast">
+                ✦ Enviar a todos
+              </button>
+
+              <div class="admin-ban-section">
+                <h3 data-i18n="Banear">Banear</h3>
+                <p>El usuario perderá su cuenta y sus mensajes. El registro del baneo se conservará para informar del motivo si intenta iniciar sesión.</p>
+
+                <form id="banForm">
+                  <label>
+                    Correo de la cuenta
+                    <input name="email" type="email" placeholder="cuenta@rsmail.com" required>
+                  </label>
+
+                  <label>
+                    <span data-i18n="Motivo">Motivo</span>
+                    <textarea name="reason" rows="4" maxlength="2000" required placeholder="Explica el motivo del baneo..."></textarea>
+                  </label>
+
+                  <button class="danger-button wide">Banear cuenta</button>
+                </form>
+              </div>
+            </article>
+          </div>
+
+          <div id="personalizationSettings" class="settings-panel" hidden>
+            <article class="panel">
+              <h2 data-i18n="Temas">Temas</h2>
+              <p>Selecciona el aspecto de ReidiMail.</p>
+
+              <div class="theme-options">
+                <label>
+                  <input type="radio" name="theme" value="system" checked>
+                  <span>◐</span> Predeterminado por el sistema
+                </label>
+
+                <label>
+                  <input type="radio" name="theme" value="light">
+                  <span>☀</span> Claro
+                </label>
+
+                <label>
+                  <input type="radio" name="theme" value="dark">
+                  <span>☾</span> Oscuro
+                </label>
+              </div>
+            </article>
+
+            <article class="panel">
+              <h2 data-i18n="Color de acento">Color de acento</h2>
+              <p>Personaliza el color principal de la aplicación.</p>
+
+              <div class="accent-row">
+                <div id="accentPreview" class="accent-preview"></div>
+
+                <div class="swatches" id="swatches">
+                  <button data-color="#315eea" style="--swatch:#315eea" aria-label="Azul"></button>
+                  <button data-color="#0b8f83" style="--swatch:#0b8f83" aria-label="Verde azulado"></button>
+                  <button data-color="#8b55d9" style="--swatch:#8b55d9" aria-label="Violeta"></button>
+                  <button data-color="#d94f8a" style="--swatch:#d94f8a" aria-label="Rosa"></button>
+                  <button data-color="#d66b25" style="--swatch:#d66b25" aria-label="Naranja"></button>
+                  <button data-color="#2676bd" style="--swatch:#2676bd" aria-label="Azul claro"></button>
+
+                  <label class="custom-color" title="Elegir otro color">
+                    <input id="customColor" type="color" value="#315eea">＋
+                  </label>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="broadcastView" class="view" hidden>
+          <p class="eyebrow">REIDI STUDIOS</p>
+          <h1 data-i18n="Enviar a todos">Enviar a todos</h1>
+
+          <div class="panel">
+            <p>El anuncio se entregará a todas las cuentas registradas, excepto la administrativa.</p>
+
+            <form id="broadcastForm">
+              <label>
+                <span data-i18n="Asunto">Asunto</span>
+                <input name="subject" maxlength="180" required>
+              </label>
+
+              <label>
+                <span data-i18n="Mensaje">Mensaje</span>
+                <textarea name="body" rows="7" required></textarea>
+              </label>
+
+              <button class="primary wide">Enviar anuncio global</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="mobile-nav">
+      <button class="active" data-view="inbox">
+        <span>▣</span>
+        <small>Bandeja</small>
+      </button>
+
+      <button data-view="sent">
+        <span>➤</span>
+        <small>Enviados</small>
+      </button>
+
+      <button data-view="settings">
+        <span>⚙</span>
+        <small>Ajustes</small>
+      </button>
+    </nav>
+
+    <button class="mobile-compose" id="mobileCompose" aria-label="Redactar">✎</button>
+  </section>
+
+  <div id="messageContextMenu" class="message-context-menu" hidden>
+    <button id="contextDelete" data-i18n="Eliminar">Eliminar</button>
+    <button id="contextReport" class="context-report">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3 22 21H2L12 3Z"></path>
+        <path d="M12 9v5"></path>
+        <circle cx="12" cy="17.5" r=".8"></circle>
+      </svg>
+      <span data-i18n="Denunciar">Denunciar</span>
+    </button>
+  </div>
+
+  <dialog id="composeDialog" class="modal">
+    <form id="sendForm">
+      <div class="dialog-head">
+        <h2 data-i18n="Nuevo mensaje">Nuevo mensaje</h2>
+        <button type="button" class="icon-btn" id="closeCompose">×</button>
+      </div>
+
+      <label>
+        <span data-i18n="Para">Para</span>
+        <input name="to" type="email" placeholder="destinatario@rsmail.com" required>
+      </label>
+
+      <label>
+        <span data-i18n="Asunto">Asunto</span>
+        <input name="subject" maxlength="180" required>
+      </label>
+
+      <label>
+        <span data-i18n="Mensaje">Mensaje</span>
+        <textarea name="body" rows="8" required></textarea>
+      </label>
+
+      <button class="primary wide" data-i18n="Enviar mensaje">Enviar mensaje</button>
+    </form>
+  </dialog>
+
+  <dialog id="messageDialog" class="modal">
+    <div class="dialog-head">
+      <h2 id="messageSubject">Mensaje</h2>
+      <button class="icon-btn" id="closeMessage">×</button>
+    </div>
+
+    <div id="messageDetail"></div>
+
+    <div class="message-actions">
+      <button id="translateMessage" class="secondary">文 A · Traducir</button>
+      <span id="translationNote" class="hint"></span>
+    </div>
+  </dialog>
+
+  <dialog id="reportDialog" class="modal">
+    <form id="reportForm">
+      <div class="dialog-head">
+        <h2>Denunciar cuenta</h2>
+        <button type="button" class="icon-btn" id="closeReport">×</button>
+      </div>
+
+      <p>Vas a enviar una denuncia sobre esta cuenta:</p>
+      <b id="reportTarget"></b>
+
+      <input type="hidden" id="reportEmail">
+
+      <label>
+        Motivo de la denuncia
+        <textarea id="reportReason" rows="6" maxlength="5000" required placeholder="Describe el problema..."></textarea>
+      </label>
+
+      <button class="danger-button wide">Enviar denuncia</button>
+    </form>
+  </dialog>
+
+  <dialog id="profileDialog" class="modal profile-modal">
+    <div class="dialog-head">
+      <button class="icon-btn" id="profileBack">‹</button>
+      <h2 data-i18n="Perfil">Perfil</h2>
+      <button class="icon-btn" id="profileMenu">⋮</button>
+    </div>
+
+    <div id="profileMenuOptions" class="profile-menu" hidden>
+      <button id="editProfile" data-i18n="Editar datos de cuenta">Editar datos de cuenta</button>
+
+      <button id="deleteAccountOption" class="danger" data-i18n="Eliminar Cuenta">
+        Eliminar Cuenta
+      </button>
+
+      <button id="profileLogout" class="logout-option">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M13 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path>
+          <path d="M3 12h11"></path>
+          <path d="M10 8l4 4-4 4"></path>
+        </svg>
+        <span data-i18n="Cerrar sesión">Cerrar sesión</span>
+      </button>
+    </div>
+
+    <div class="profile-head">
+      <div class="profile-avatar-wrap">
+        <div id="profileAvatar" class="profile-avatar">R</div>
+        <label class="avatar-edit" for="avatarFile">✎</label>
+        <input id="avatarFile" type="file" accept="image/png,image/jpeg" hidden>
+      </div>
+
+      <h2 id="profileName"></h2>
+      <p id="profileEmail"></p>
+    </div>
+
+    <div class="profile-details">
+      <div>
+        <small>Nombre de usuario</small>
+        <b id="profileUsername"></b>
+      </div>
+
+      <div>
+        <small>Fecha de nacimiento</small>
+        <b id="profileBirth"></b>
+      </div>
+
+      <div>
+        <small>Teléfono</small>
+        <b id="profilePhone"></b>
+      </div>
+    </div>
+
+    <button class="secondary wide" id="switchAccounts" data-i18n="Cambiar de cuenta">Cambiar de cuenta</button>
+    <button class="secondary wide" id="changePassword" data-i18n="Cambiar contraseña">Cambiar contraseña</button>
+  </dialog>
+
+  <dialog id="deleteAccountDialog" class="modal">
+    <form id="deleteAccountForm">
+      <div class="dialog-head">
+        <h2>Eliminar cuenta</h2>
+        <button type="button" class="icon-btn" id="closeDeleteAccount">×</button>
+      </div>
+
+      <p class="delete-warning">
+        ¿Deseas eliminar la cuenta realmente? Para continuar escriba su contraseña:
+      </p>
+
+      <label>
+        Contraseña
+        <input id="deleteAccountPassword" type="password" autocomplete="current-password" required>
+      </label>
+
+      <button class="danger-button wide" data-i18n="Borrar Cuenta">Borrar Cuenta</button>
+    </form>
+  </dialog>
+
+  <dialog id="bannedDialog" class="modal banned-dialog">
+    <div class="ban-symbol">!</div>
+    <h2>Acceso bloqueado</h2>
+    <p id="bannedMessage" class="banned-message"></p>
+    <button class="primary wide" onclick="document.getElementById('bannedDialog').close()">Aceptar</button>
+  </dialog>
+
+  <dialog id="editProfileDialog" class="modal">
+    <form id="profileForm">
+      <div class="dialog-head">
+        <h2 data-i18n="Editar datos de cuenta">Editar datos de cuenta</h2>
+        <button type="button" class="icon-btn" id="closeEditProfile">×</button>
+      </div>
+
+      <label>
+        Nombre de usuario
+        <input name="name" maxlength="60" required>
+      </label>
+
+      <label>
+        Fecha de nacimiento
+        <div class="birth-fields">
+          <select name="birth_year" id="editBirthYear"></select>
+          <select name="birth_month" id="editBirthMonth"></select>
+          <select name="birth_day" id="editBirthDay"></select>
+        </div>
+      </label>
+
+      <label>
+        Teléfono
+        <div class="phone-fields">
+          <select name="phone_code" id="editPhoneCode">
+            <option value="+53">🇨🇺 +53</option>
+            <option value="+1">🇺🇸 +1</option>
+            <option value="+503">🇸🇻 +503</option>
+            <option value="+52">🇲🇽 +52</option>
+            <option value="+34">🇪🇸 +34</option>
+            <option value="+54">🇦🇷 +54</option>
+            <option value="+57">🇨🇴 +57</option>
+            <option value="+56">🇨🇱 +56</option>
+            <option value="+51">🇵🇪 +51</option>
+            <option value="+58">🇻🇪 +58</option>
+            <option value="+55">🇧🇷 +55</option>
+            <option value="+44">🇬🇧 +44</option>
+          </select>
+
+          <input name="phone" inputmode="numeric" placeholder="Número">
+        </div>
+      </label>
+
+      <p class="hint">La dirección de correo no se puede cambiar.</p>
+      <button class="primary wide" data-i18n="Guardar cambios">Guardar cambios</button>
+    </form>
+  </dialog>
+
+  <dialog id="passwordDialog" class="modal">
+    <form id="passwordForm">
+      <div class="dialog-head">
+        <h2 data-i18n="Cambiar contraseña">Cambiar contraseña</h2>
+        <button type="button" class="icon-btn" id="closePassword">×</button>
+      </div>
+
+      <label>
+        Contraseña actual
+        <input name="current_password" type="password" required>
+      </label>
+
+      <label>
+        Nueva contraseña
+        <input name="new_password" type="password" minlength="10" required>
+      </label>
+
+      <label>
+        Repetir nueva contraseña
+        <input name="repeat_password" type="password" minlength="10" required>
+      </label>
+
+      <button class="primary wide">Actualizar contraseña</button>
+    </form>
+  </dialog>
+
+  <dialog id="accountsDialog" class="modal">
+    <div class="dialog-head">
+      <h2 data-i18n="Cambiar de cuenta">Cambiar de cuenta</h2>
+      <button class="icon-btn" id="closeAccounts">×</button>
+    </div>
+
+    <div id="accountSwitcher" class="account-list"></div>
+    <button class="secondary wide" id="addAccount">＋ Añadir otra cuenta</button>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

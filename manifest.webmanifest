@@ -1,0 +1,11 @@
+{
+  "name": "ReidiMail",
+  "short_name": "ReidiMail",
+  "description": "Mensajería de Reidi Studios",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f8fc",
+  "theme_color": "#315eea",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
