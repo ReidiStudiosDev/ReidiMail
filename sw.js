@@ -1,4 +1,3 @@
-
 const CACHE = "reidimail-1.5";
 
 const APP_SHELL = [
