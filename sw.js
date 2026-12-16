@@ -1,4 +1,5 @@
-const CACHE = "reidimail-1.5";
+
+const CACHE = "reidimail-1.6";
 
 const APP_SHELL = [
   "./",
@@ -7,7 +8,7 @@ const APP_SHELL = [
   "./app.js",
   "./config.js",
   "./manifest.webmanifest",
-  "./icon.svg"
+  "./icon.svg?v=2"
 ];
 
 self.addEventListener("install", event => {
